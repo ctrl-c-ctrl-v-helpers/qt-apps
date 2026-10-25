@@ -52,12 +52,8 @@ void SubDirWindow::populateGrid() {
     }
     mainLayout->addLayout(gridLayout);
 
-    // --- FIX APPLIED HERE ---
-
-    // 1. Force the layout engine to compute sizes while hidden
     this->adjustSize();
 
-    // 2. Compute coordinates safely before displaying the window
     int x = leftBottomCorner.x() + 5;
     int y = leftBottomCorner.y() - this->height() + 5;
 
@@ -96,17 +92,13 @@ void SubDirWindow::populateGrid() {
         }
     }
 
-    // 3. Move the window to its destination FIRST
     this->move(x, y);
 
-    // 4. Set this attribute to prevent the window from stealing focus
+    // Set this attribute to prevent the window from stealing focus
     // This stops Windows from firing state changes back to MenuStop's event loop
     this->setAttribute(Qt::WA_ShowWithoutActivating, true);
 
-    // 5. Show it cleanly in its final position
     this->show();
-
-    // 6. REMOVED: firstBtn->setFocus() to prevent event thrashing
 }
 
 void SubDirWindow::requestCloseChild()
@@ -134,7 +126,7 @@ void SubDirWindow::closeUpwards()
 
 HoverButton *SubDirWindow::buttonAtPosition()
 {
-    return getButtonAtPosition( this );
+    return getButtonAtHoveredPosition( this );
 }
 
 void SubDirWindow::keyPressEvent(QKeyEvent *event) {

@@ -82,10 +82,9 @@ Lnk::Lnk(const Lnk &other)
     }
 }
 
-// Operator przypisania
 Lnk& Lnk::operator=(const Lnk &other) {
-    if (this != &other) { // Zabezpieczenie przed self-assignment
-        delete subDir;    // Usunięcie starych danych
+    if (this != &other) {
+        delete subDir;
 
         path = other.path;
         name = other.name;
@@ -100,14 +99,13 @@ Lnk& Lnk::operator=(const Lnk &other) {
     return *this;
 }
 
-// Konstruktor przenoszący (Move - optymalizacja Qt)
 Lnk::Lnk(Lnk &&other) noexcept
     : path(std::move(other.path))
     , name(std::move(other.name))
     , icon(std::move(other.icon))
     , subDir(other.subDir)
 {
-    other.subDir = nullptr; // Zabieramy wskaźnik, by oryginał go nie usunął
+    other.subDir = nullptr;
 }
 
 Lnk& Lnk::operator=(Lnk &&other) noexcept {

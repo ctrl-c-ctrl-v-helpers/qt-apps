@@ -32,7 +32,7 @@ do { \
 } while( 0 )
 
 template <typename T>
-HoverButton * getButtonAtPosition( T *that )
+HoverButton * getButtonAtHoveredPosition( T *that )
 {
     return qobject_cast<HoverButton *>(that->gridLayout->itemAtPosition(
                                                                        that->hoveredButtonId, that->buttonsColumnId
@@ -96,13 +96,13 @@ void createMouseEnteredLambda( HoverButton *btn, T *that, int i )
         that->config->keyboardControl = false;
         if( that->hoveredButtonId != -1 )
         {
-            HoverButton *btn = getButtonAtPosition( that );
+            HoverButton *btn = getButtonAtHoveredPosition( that );
             btn->setStyleSheet( that->config->buttonStyleNormal );
         }
 
         that->hoveredButtonId = i;
 
-        HoverButton *btn = getButtonAtPosition( that );
+        HoverButton *btn = getButtonAtHoveredPosition( that );
         btn->setStyleSheet( that->config->buttonStyleMouseHover );
 
         expandSubWindow( btn, that, i );
@@ -147,7 +147,7 @@ void unHoverKbd(T *that)
 {
     if( that->hoveredButtonId != -1 )
     {
-        HoverButton *btn = getButtonAtPosition( that );
+        HoverButton *btn = getButtonAtHoveredPosition( that );
         btn->setStyleSheet( that->config->buttonStyleNormal );
         that->hoveredButtonId = -1;
     }
@@ -160,7 +160,7 @@ bool processKeyPressEvent(QKeyEvent *event, T *that)
     {
         if( that->hoveredButtonId != -1 )
         {
-            HoverButton *btn = getButtonAtPosition( that );
+            HoverButton *btn = getButtonAtHoveredPosition( that );
             btn->setStyleSheet( that->config->buttonStyleNormal );
 
             if( that->hoveredButtonId == 0 )
@@ -177,7 +177,7 @@ bool processKeyPressEvent(QKeyEvent *event, T *that)
             that->hoveredButtonId = that->gridLayout->rowCount()-1;
         }
 
-        HoverButton *btn = getButtonAtPosition( that );
+        HoverButton *btn = getButtonAtHoveredPosition( that );
         btn->setStyleSheet( that->config->buttonStyleKbdHover );
 
         event->accept();
@@ -187,7 +187,7 @@ bool processKeyPressEvent(QKeyEvent *event, T *that)
     {
         if( that->hoveredButtonId != -1 )
         {
-            HoverButton *btn = getButtonAtPosition( that );
+            HoverButton *btn = getButtonAtHoveredPosition( that );
             btn->setStyleSheet( that->config->buttonStyleNormal );
 
             if( that->hoveredButtonId == that->gridLayout->rowCount()-1 )
@@ -204,7 +204,7 @@ bool processKeyPressEvent(QKeyEvent *event, T *that)
             that->hoveredButtonId = 0;
         }
 
-        HoverButton *btn = getButtonAtPosition( that );
+        HoverButton *btn = getButtonAtHoveredPosition( that );
         btn->setStyleSheet( that->config->buttonStyleKbdHover );
 
         event->accept();
@@ -214,12 +214,12 @@ bool processKeyPressEvent(QKeyEvent *event, T *that)
         if( that->hoveredButtonId == -1 )
         {
             that->hoveredButtonId = that->gridLayout->rowCount()-1;
-            HoverButton *btn = getButtonAtPosition( that );
+            HoverButton *btn = getButtonAtHoveredPosition( that );
             btn->setStyleSheet( that->config->buttonStyleKbdHover );
         }
 
         that->config->keyboardControl = true;
-        HoverButton *btn = getButtonAtPosition( that );
+        HoverButton *btn = getButtonAtHoveredPosition( that );
         expandSubWindow( btn, that, that->hoveredButtonId );
 
     }
@@ -241,7 +241,7 @@ bool processKeyPressEvent(QKeyEvent *event, T *that)
     {
         if( that->hoveredButtonId != -1 )
         {
-            HoverButton *btn = getButtonAtPosition( that );
+            HoverButton *btn = getButtonAtHoveredPosition( that );
             btn->click();
         }
         event->accept();
@@ -249,7 +249,7 @@ bool processKeyPressEvent(QKeyEvent *event, T *that)
     }
     else if (event->key() == Qt::Key_Q)
     {
-        qApp->quit(); // Natychmiastowe, bezpieczne wyjście z aplikacji
+        qApp->quit();
         return true;
     }
     else if (event->key() == Qt::Key_G)

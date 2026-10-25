@@ -65,7 +65,6 @@ MenuStop::MenuStop(QWidget *parent)
 
     HWND hwnd = (HWND)this->winId();
 
-    // 1. Rejestracja: Ctrl + Lewy Win
     BOOL regLeft = RegisterHotKey(hwnd, ID_CTRL_SPACE, MOD_CONTROL, VK_SPACE);
 
     if (regLeft) {
@@ -92,10 +91,9 @@ MenuStop::MenuStop(QWidget *parent)
     });
 
     connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
-        // Stan Qt::ApplicationInactive oznacza, że użytkownik kliknął poza aplikację
+        // Qt::ApplicationInactive user clicked outside app
         if (state == Qt::ApplicationInactive) {
             QTimer::singleShot(1000, this, [this]() {
-                // Podwójne sprawdzenie dla bezpieczeństwa
                 if (QApplication::activeWindow() == nullptr) {
                     this->minimizeApp();
                 }
@@ -112,12 +110,9 @@ bool MenuStop::nativeEvent(const QByteArray &eventType, void *message, qintptr *
     if (eventType == "windows_generic_MSG" || eventType == "windows_dispatcher_MSG") {
         MSG *msg = static_cast<MSG*>(message);
 
-
-
         if (msg->message == WM_HOTKEY) {
             int hotkeyId = static_cast<int>(msg->wParam);
 
-            // Sprawdzamy, czy wywołano któryś z naszych dwóch skrótów
             if (hotkeyId == ID_CTRL_SPACE ) {
 
                 if( this->isMinimized() || this->isHidden() )
@@ -127,18 +122,13 @@ bool MenuStop::nativeEvent(const QByteArray &eventType, void *message, qintptr *
 
                     HWND hwnd = (HWND)this->winId();
 
-                    // 1. Jeśli okno było zminimalizowane do paska, przywróć je (SW_RESTORE).
-                    // Jeśli było tylko ukryte (hide), użyj SW_SHOW.
                     if (this->isMinimized()) {
                         ShowWindow(hwnd, SW_RESTORE);
                     } else {
                         ShowWindow(hwnd, SW_SHOW);
                     }
 
-                    // 2. Wymuś wysunięcie okna na sam wierzch (Przełamuje blokadę Windows)
                     SetForegroundWindow(hwnd);
-
-                    // 3. Poinformuj Qt o zmianie stanu, aby zaktualizowało focus komponentów wewnątrz okna
                     this->raise();
 
                     hoveredButtonId = gridLayout->rowCount()-1;
@@ -151,7 +141,7 @@ bool MenuStop::nativeEvent(const QByteArray &eventType, void *message, qintptr *
                     this->minimizeApp();
                     this->requestCloseChild();
                 }
-                return true; // Zwracamy true, aby skrót nie szedł dalej do systemu
+                return true;
             }
         }
     }
@@ -231,7 +221,7 @@ void MenuStop::showVersionDialog() {
 
 HoverButton *MenuStop::buttonAtPosition()
 {
-    return getButtonAtPosition( this );
+    return getButtonAtHoveredPosition( this );
 }
 
 void MenuStop::checkFilesForShortcuts(const QString &path, QVector<Lnk> &shortcuts) {
@@ -240,14 +230,14 @@ void MenuStop::checkFilesForShortcuts(const QString &path, QVector<Lnk> &shortcu
     QDirIterator it(path,QDir::AllEntries | QDir::System | QDir::Hidden | QDir::NoDotAndDotDot );
     while( it.hasNext() ) {
         it.next();
-        QFileInfo fileInfo = it.fileInfo(); // pobiera info bezpośrednio
+        QFileInfo fileInfo = it.fileInfo();
         if (
-            ( fileInfo.isShortcut() || fileInfo.isDir() || fileInfo.absoluteFilePath().endsWith(".txtlnk", Qt::CaseInsensitive))
+            ( fileInfo.isShortcut() || fileInfo.isDir() || fileInfo.absoluteFilePath().endsWith(".txtlnk", Qt::CaseInsensitive)) //check if that file should be processed
             and
             ( (not fileInfo.absoluteFilePath().endsWith("SELF-LINK.lnk", Qt::CaseInsensitive)) and (not fileInfo.absoluteFilePath().endsWith("SELF-LINK.txtlnk", Qt::CaseInsensitive)) )
+                //self link is not processed directly
             )
         {
-
             Lnk s( fileInfo.absoluteFilePath(), config->iconSize );
 
             if( fileInfo.isDir() && ( not fileInfo.absoluteFilePath().endsWith(".lnk", Qt::CaseInsensitive)) )
@@ -298,7 +288,6 @@ void MenuStop::requestCloseChild()
 
 void MenuStop::changeEvent(QEvent *event)
 {
-
     if (event->type() == QEvent::ActivationChange) {
         if (!this->isActiveWindow()) {
 
@@ -306,11 +295,11 @@ void MenuStop::changeEvent(QEvent *event)
 
             bool isOurPopup = (activeWin && activeWin->parent() == this && activeWin->inherits("QDialog"));
 
-            if (!subDirWindow && !isOurPopup) {
+            if (!subDirWindow && !isOurPopup) { //focus lost, hide app
                 this->minimizeApp();
             }
         }
-        else
+        else //app window is active
         {
             if( config->xPosInvalid )
             {
@@ -323,7 +312,7 @@ void MenuStop::changeEvent(QEvent *event)
                         screen = QGuiApplication::primaryScreen()->availableGeometry();
                     }
                     else
-                    {
+                    { //find screen without cursor if possible
                         QPoint cursorGlobalPos = QCursor::pos();
                         QList<QScreen*> screens = QGuiApplication::screens();
                         if( screens.size() == 1 )
@@ -350,7 +339,7 @@ void MenuStop::changeEvent(QEvent *event)
                     this->move(topLeftX, topLeftY);
                     config->xPosInvalid = false;
                 }
-                else
+                else //activated by mouse click
                 {
                     if( ! underMouse() ) {
                         QPoint cursorGlobalPos = QCursor::pos();
@@ -395,6 +384,8 @@ void MenuStop::keyPressEvent(QKeyEvent *event) {
         if (event->key() == Qt::Key_Escape)
         {
             this->minimizeApp();
+            this->config->xPosInvalid = true;
+            this->config->keyboardControl = false;
         }
         else if( event->key() == Qt::Key_F5)
         {

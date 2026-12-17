@@ -31,6 +31,7 @@ Config::Config(QString configPath) {
     menuColorTextHoverKbd = settings.value("Settings/MenuColorTextHoverKbd", "").toString();
     menuColorBackgroundHoverKbd = settings.value("Settings/MenuColorBackgroundHoverKbd", "").toString();
 
+    dosDataTimer = settings.value("Settings/DosDataTimer", 0).toInt();
 
     keyboardControl = true;
 

@@ -28,6 +28,7 @@
 #include <QFuture>
 #include <QMessageBox>
 #include "commonwindowlogic.h"
+#include <QPainter>
 
 MenuStop::MenuStop(QWidget *parent)
     : QMainWindow(parent)
@@ -100,6 +101,106 @@ MenuStop::MenuStop(QWidget *parent)
             });
         }
     });
+
+    if( config->dosDataTimer > 0)
+    {
+        connect(&dosDataTimer, &QTimer::timeout, this, &MenuStop::dosDataUpdate);
+
+        dosDataTimer.start(config->dosDataTimer * 1000);
+    }
+}
+
+static QString formatSpeedShort(int speedKb) {
+    // 0 .. 99 KB/s -> "0K" .. "99K" (max 3 chars)
+    if (speedKb < 100) {
+        return QString::number(speedKb) + "K";
+    }
+    // 100 .. 999 KB/s -> ".1M" .. ".9M" (3 chars)
+    if (speedKb < 1000) {
+        return "." + QString::number(speedKb / 100) + "M";
+    }
+
+    int speedMb = speedKb / 1024;
+    // 1 .. 99 MB/s -> "1M" .. "99M" (max 3 chars)
+    if (speedMb < 100) {
+        return QString::number(speedMb) + "M";
+    }
+    // 100 .. 999 MB/s -> ".1G" .. ".9G" (3 chars)
+    if (speedMb < 1000) {
+        return "." + QString::number(speedMb / 100) + "G";
+    }
+
+    // 1+ GB/s -> "1G" .. "99G" (max 3 chars)
+    int speedGb = speedMb / 1024;
+    return QString::number(speedGb) + "G";
+}
+
+QIcon createStatsIcon(int cpuPercent, int netKb) {
+    const int size = 24;
+    QPixmap pixmap(size, size);
+
+    // Kolor tła zależny od obciążenia CPU
+    QColor bgColor;
+    if (cpuPercent >= 85) {
+        bgColor = QColor(200, 30, 30);   // Czerwony (przeciążenie)
+    } else if (cpuPercent >= 60) {
+        bgColor = QColor(190, 130, 0);   // Pomarańczowy/żółty
+    } else {
+        bgColor = QColor(0, 0, 110);   // Ciemny zielony (dobry kontrast dla białego tekstu)
+    }
+    pixmap.fill(bgColor);
+
+    QPainter painter(&pixmap);
+    // Wyłączamy wygładzanie tekstu, żeby litery 8-9px na 24x24 były ostre jak brzytwa
+    painter.setRenderHint(QPainter::TextAntialiasing, false);
+    painter.setPen(Qt::white);
+
+    // Wąska czcionka systemowa Windows (Tahoma / Arial Narrow / Segoe UI)
+    QFont font("Small Fonts");
+    font.setPixelSize(9);
+    font.setBold(true);
+    font.setStyleStrategy(QFont::NoAntialias);
+    painter.setFont(font);
+
+    // 1. linia: CPU (górna połowa 0..12 px)
+    QString line1 = QString::number(cpuPercent) + "%";
+    painter.drawText(QRect(0, 0, size, 12), Qt::AlignCenter, line1);
+
+    // 2. linia: Sieć (dolna połowa 12..24 px)
+    QString line2 = formatSpeedShort(netKb);
+    if (line2.startsWith('.')) {
+        QString textWithoutDot = line2.mid(1); // e.g., "5M"
+        QFontMetrics fm(font);
+        int textWidth = fm.horizontalAdvance(textWithoutDot);
+        int dotSize = 2; // 2x2 pixel heavy dot
+        int gap = 1;     // 1px space between dot and digit
+
+        int totalWidth = dotSize + gap + textWidth;
+        int startX = (size - totalWidth) / 2;
+
+        // Draw 2x2 heavy dot aligned near the baseline (y = 20..21)
+        painter.fillRect(startX, 20, dotSize, dotSize, Qt::white);
+
+        // Draw remaining text ("5M") right next to the dot
+        painter.drawText(QRect(startX + dotSize + gap, 12, textWidth + 2, 12),
+                         Qt::AlignLeft | Qt::AlignVCenter, textWithoutDot);
+    } else {
+        painter.drawText(QRect(-1, 12, size + 2, 12), Qt::AlignCenter, line2);
+    }
+
+    return QIcon(pixmap);
+}
+
+void MenuStop::dosDataUpdate()
+{
+
+    int cpu = dosData.getCpuUsagePercent();
+    int netKb = dosData.getNetworkSpeedKb();
+
+    icon=iconClicked=createStatsIcon(cpu, netKb);
+
+    this->setWindowIcon(icon);
+
 
 }
 

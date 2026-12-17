@@ -26,6 +26,8 @@ public:
     QString menuColorTextHoverKbd;
     QString menuColorBackgroundHoverKbd;
 
+    int dosDataTimer;
+
     bool keyboardControl;
 
     QString buttonStyleNormal;

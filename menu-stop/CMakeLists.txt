@@ -30,6 +30,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         versiondialog.h versiondialog.cpp
         config.h config.cpp
         commonwindowlogic.h
+        dosdata.h dosdata.cpp
 
     )
 # Define target properties for Android with Qt 6 as:
@@ -50,7 +51,7 @@ else()
     endif()
 endif()
 
-target_link_libraries(menu-stop PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+target_link_libraries(menu-stop PRIVATE Qt${QT_VERSION_MAJOR}::Widgets iphlpapi)
 
 
 # --- GUARANTEED EVERY-BUILD VERSION TARGET ---

@@ -75,7 +75,7 @@ int DosDataIcon::getNetworkSpeedBytes() {
     m_prevBytes = currentBytes;
     m_lastNetTick = nowTick;
 
-    m_lastNetSpeed = static_cast<int>((deltaBytes * 1000) / elapsedMs);
+    m_lastNetSpeed = static_cast<int>((deltaBytes * 8000) / elapsedMs);
     return m_lastNetSpeed;
 }
 
@@ -104,33 +104,26 @@ bool DosDataIcon::readTotalNetworkBytes(uint64_t& totalBytes) {
     return true;
 }
 
-static QString formatSpeedShort(int speedBytes) {
+static QString formatSpeedShort(int speedBits) {
+    if (speedBits < 0) {
+        speedBits = 0;
+    }
+    if (speedBits < 100) {
+        return QString::number(speedBits) + "b"; // 0b..99b
+    }
+    if (speedBits < 1000) {
+        return "." + QString::number(speedBits / 100) + "k"; // .1k.. .9k
+    }
 
-    if (speedBytes < 0) {
-        speedBytes = 0;
-    }
-    if (speedBytes < 100) {
-        return QString::number(speedBytes); // 0B..9B, 10B..99B
-    }
-    if (speedBytes < 1000) {
-        return "." + QString::number(speedBytes / 100) + "K"; // .1K.. .9K
-    }
-
-    int speedKb = speedBytes / 1024;
-    if (speedKb == 0) {
-        return ".9K"; // zakres 1000..1023 B/s
-    }
+    int speedKb = speedBits / 1000;
     if (speedKb < 100) {
-        return QString::number(speedKb) + "K"; // 1K..99K
+        return QString::number(speedKb) + "k"; // 1k..99k
     }
     if (speedKb < 1000) {
         return "." + QString::number(speedKb / 100) + "M"; // .1M.. .9M
     }
 
-    int speedMb = speedKb / 1024;
-    if (speedMb == 0) {
-        return ".9M"; // zakres 1000..1023 KB/s
-    }
+    int speedMb = speedKb / 1000;
     if (speedMb < 100) {
         return QString::number(speedMb) + "M"; // 1M..99M
     }
@@ -138,10 +131,7 @@ static QString formatSpeedShort(int speedBytes) {
         return "." + QString::number(speedMb / 100) + "G"; // .1G.. .9G
     }
 
-    int speedGb = speedMb / 1024;
-    if (speedGb == 0) {
-        return ".9G"; // zakres 1000..1023 MB/s
-    }
+    int speedGb = speedMb / 1000;
     return QString::number(speedGb) + "G"; // 1G+
 }
 

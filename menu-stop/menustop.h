@@ -12,7 +12,7 @@
 #include "hoverbutton.h"
 #include <QIcon>
 #include <QTimer>
-#include "dosdata.h"
+#include "dosdataicon.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -80,7 +80,7 @@ public:
     QIcon icon;
     QIcon iconClicked;
     QTimer dosDataTimer;
-    DosData dosData;
+    DosDataIcon dosData;
 
 };
 #endif // MENUSTOP_H

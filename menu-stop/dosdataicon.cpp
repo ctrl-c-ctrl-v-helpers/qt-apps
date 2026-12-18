@@ -164,7 +164,7 @@ static QIcon createStatsIcon(int cpuPercent, int netKb, int ramPercent) {
     if (cpuPercent >= 85) {
         bgColor = QColor(128, 0, 32);   // Czerwony (przeciążenie)
     } else if (cpuPercent >= 60) {
-        bgColor = QColor(0, 96, 92);   // Pomarańczowy/żółty
+        bgColor = QColor(77, 77, 77);   // Pomarańczowy/żółty
     } else {
         bgColor = QColor(0, 0, 110);   // Ciemny zielony (dobry kontrast dla białego tekstu)
     }

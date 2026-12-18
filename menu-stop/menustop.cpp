@@ -82,13 +82,18 @@ MenuStop::MenuStop(QWidget *parent)
 
 
     QTimer::singleShot(3000, this, [this]() {
-        icon = QIcon( config->iconPath );
         if( config->dosDataTimer == 0) {
+            icon = QIcon( config->iconPath );
             iconClicked = QIcon( config->iconClickedPath );
+            setWindowIcon(icon);
+        }
+        else
+        {
+            dosDataUpdate();
         }
 
         setWindowTitle(QString("\u200B"));
-        setWindowIcon(icon);
+
 
         this->minimizeApp();
     });
@@ -117,11 +122,7 @@ MenuStop::MenuStop(QWidget *parent)
 void MenuStop::dosDataUpdate()
 {
 
-    icon=dosData.createStatsIcon();
-
-    this->setWindowIcon(icon);
-
-
+    this->setWindowIcon(dosData.createStatsIcon());
 }
 
 bool MenuStop::nativeEvent(const QByteArray &eventType, void *message, qintptr *result)

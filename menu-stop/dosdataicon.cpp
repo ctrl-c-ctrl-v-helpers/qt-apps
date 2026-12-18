@@ -146,7 +146,7 @@ static int getRamUsagePercent() {
 }
 
 static QIcon createStatsIcon(int cpuPercent, int netKb, int ramPercent) {
-    const int size = 24;
+    int size = 24;
     QPixmap pixmap(size, size);
 
     // Kolor tła zależny od obciążenia CPU
@@ -198,10 +198,11 @@ static QIcon createStatsIcon(int cpuPercent, int netKb, int ramPercent) {
         painter.drawText(QRect(-1, 12, size + 2, 12), Qt::AlignCenter, line2);
     }
 
+    size=size-2;//border around bar
     int clampedRam = (ramPercent < 0) ? 0 : ((ramPercent > 100) ? 100 : ramPercent);
-    int ramWidth = (clampedRam * size) / 100;
-    painter.fillRect(0, 0, size, 2, QColor(100, 100, 100));
-    painter.fillRect(0, 0, ramWidth, 2, Qt::white);
+    int ramWidth = (clampedRam * (size)) / 100;
+    painter.fillRect(1, 1, size, 2, QColor(100, 100, 100));
+    painter.fillRect(1, 1, ramWidth, 2, Qt::white);
 
     return QIcon(pixmap);
 }

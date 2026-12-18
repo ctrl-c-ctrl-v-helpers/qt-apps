@@ -83,7 +83,9 @@ MenuStop::MenuStop(QWidget *parent)
 
     QTimer::singleShot(3000, this, [this]() {
         icon = QIcon( config->iconPath );
-        iconClicked = QIcon( config->iconClickedPath );
+        if( config->dosDataTimer == 0) {
+            iconClicked = QIcon( config->iconClickedPath );
+        }
 
         setWindowTitle(QString("\u200B"));
         setWindowIcon(icon);
@@ -115,7 +117,7 @@ MenuStop::MenuStop(QWidget *parent)
 void MenuStop::dosDataUpdate()
 {
 
-    icon=iconClicked=dosData.createStatsIcon();
+    icon=dosData.createStatsIcon();
 
     this->setWindowIcon(icon);
 
@@ -153,7 +155,9 @@ bool MenuStop::nativeEvent(const QByteArray &eventType, void *message, qintptr *
                     hoveredButtonId = gridLayout->rowCount()-1;
                     HoverButton *btn = buttonAtPosition();
                     btn->setStyleSheet( config->buttonStyleKbdHover );
-                    setWindowIcon(iconClicked);
+                    if( config->dosDataTimer == 0) {
+                        setWindowIcon(iconClicked);
+                    }
                 }
                 else
                 {
@@ -177,7 +181,9 @@ void MenuStop::minimizeApp()
     this->config->xPosInvalid = true;
     this->requestCloseChild();
     this->showMinimized();
-    setWindowIcon(icon);
+    if( config->dosDataTimer == 0) {
+        setWindowIcon(icon);
+    }
 }
 
 MenuStop::~MenuStop()
@@ -372,7 +378,9 @@ void MenuStop::changeEvent(QEvent *event)
                             this->move(topLeftX, topLeftY);
                             config->xPosInvalid = false;
                         }
-                        setWindowIcon(iconClicked);
+                        if( config->dosDataTimer == 0) {
+                            setWindowIcon(iconClicked);
+                        }
                     }
                 }
             }

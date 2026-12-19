@@ -11,6 +11,8 @@
 #include <windows.h>
 #include "hoverbutton.h"
 #include <QIcon>
+#include <QTimer>
+#include "dosdataicon.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -38,6 +40,8 @@ protected:
     void keyPressEvent(QKeyEvent *event) override;
 
     bool nativeEvent(const QByteArray &eventType, void *message, qintptr *result) override;
+
+    void dosDataUpdate();
 
 private slots:
     void showVersionDialog();
@@ -75,6 +79,8 @@ public:
 
     QIcon icon;
     QIcon iconClicked;
+    QTimer dosDataTimer;
+    DosDataIcon dosData;
 
 };
 #endif // MENUSTOP_H

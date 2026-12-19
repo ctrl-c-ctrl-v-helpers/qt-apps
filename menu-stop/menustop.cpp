@@ -28,6 +28,7 @@
 #include <QFuture>
 #include <QMessageBox>
 #include "commonwindowlogic.h"
+#include <QPainter>
 
 MenuStop::MenuStop(QWidget *parent)
     : QMainWindow(parent)
@@ -81,11 +82,18 @@ MenuStop::MenuStop(QWidget *parent)
 
 
     QTimer::singleShot(3000, this, [this]() {
-        icon = QIcon( config->iconPath );
-        iconClicked = QIcon( config->iconClickedPath );
+        if( config->dosDataTimer == 0) {
+            icon = QIcon( config->iconPath );
+            iconClicked = QIcon( config->iconClickedPath );
+            setWindowIcon(icon);
+        }
+        else
+        {
+            dosDataUpdate();
+        }
 
         setWindowTitle(QString("\u200B"));
-        setWindowIcon(icon);
+
 
         this->minimizeApp();
     });
@@ -101,6 +109,20 @@ MenuStop::MenuStop(QWidget *parent)
         }
     });
 
+    if( config->dosDataTimer > 0)
+    {
+        connect(&dosDataTimer, &QTimer::timeout, this, &MenuStop::dosDataUpdate);
+
+        dosDataTimer.start(config->dosDataTimer * 1000);
+    }
+}
+
+
+
+void MenuStop::dosDataUpdate()
+{
+
+    this->setWindowIcon(dosData.createStatsIcon());
 }
 
 bool MenuStop::nativeEvent(const QByteArray &eventType, void *message, qintptr *result)
@@ -134,7 +156,9 @@ bool MenuStop::nativeEvent(const QByteArray &eventType, void *message, qintptr *
                     hoveredButtonId = gridLayout->rowCount()-1;
                     HoverButton *btn = buttonAtPosition();
                     btn->setStyleSheet( config->buttonStyleKbdHover );
-                    setWindowIcon(iconClicked);
+                    if( config->dosDataTimer == 0) {
+                        setWindowIcon(iconClicked);
+                    }
                 }
                 else
                 {
@@ -158,7 +182,9 @@ void MenuStop::minimizeApp()
     this->config->xPosInvalid = true;
     this->requestCloseChild();
     this->showMinimized();
-    setWindowIcon(icon);
+    if( config->dosDataTimer == 0) {
+        setWindowIcon(icon);
+    }
 }
 
 MenuStop::~MenuStop()
@@ -353,7 +379,9 @@ void MenuStop::changeEvent(QEvent *event)
                             this->move(topLeftX, topLeftY);
                             config->xPosInvalid = false;
                         }
-                        setWindowIcon(iconClicked);
+                        if( config->dosDataTimer == 0) {
+                            setWindowIcon(iconClicked);
+                        }
                     }
                 }
             }
